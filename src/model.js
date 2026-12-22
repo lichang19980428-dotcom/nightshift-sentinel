@@ -8,7 +8,7 @@ const PROVIDER_ID = 'local-ollama';
 function extractText(result) {
   if (!result) return '';
   if (typeof result === 'string') return result;
-  for (const candidate of [result.output, result.text, result.finalText, result.answer]) {
+  for (const candidate of [result.content, result.output, result.text, result.finalText, result.answer]) {
     if (typeof candidate === 'string' && candidate.trim()) return candidate;
   }
   const messages = result.messages ?? result.transcript ?? [];
