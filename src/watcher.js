@@ -30,7 +30,7 @@ export async function checkTests() {
 
 export function checkDocsDrift() {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
-  const apiSection = readme.split('## API of the guarded library')[1] ?? '';
+  const apiSection = (readme.split('## API of the guarded library')[1] ?? '').split('\n## ')[0];
   const documented = new Set([...apiSection.matchAll(/^- `(\w+)/gm)].map((m) => m[1]));
   const source = readFileSync(join(ROOT, 'src/freight-rules.js'), 'utf8');
   const exported = new Set(

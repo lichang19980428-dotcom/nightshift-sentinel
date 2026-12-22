@@ -54,6 +54,16 @@ async function oneRound(cp, queue) {
     log('watcher', r.summary);
     newFindings += enqueue(queue, r.findings);
   }
+  // Reconcile: an open item whose finding no longer reproduces is cleared,
+  // so the queue never fills with ghosts of already-gone problems.
+  const liveKeys = new Set(results.flatMap((r) => r.findings.map((f) => f.key)));
+  for (const item of queue.items) {
+    if ((item.status === 'queued' || item.status === 'blocked') && !liveKeys.has(item.key)) {
+      item.status = 'cleared';
+      item.history.push({ at: stamp(), status: 'cleared', note: 'finding no longer reproduces' });
+      log('watcher', `cleared stale queue item ${item.key}`);
+    }
+  }
   cp.stats.roundsCompleted++;
   cp.stats.findingsTotal += newFindings;
   log('watcher', `queued ${newFindings} new item(s); queue depth ${queue.items.filter((i) => i.status === 'queued').length}`);
