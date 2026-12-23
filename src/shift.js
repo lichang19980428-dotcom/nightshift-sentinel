@@ -131,4 +131,7 @@ async function main() {
   log('shift', 'shift process exiting');
 }
 
-main();
+main().catch((error) => {
+  log('shift', `fatal: ${error.stack ?? error.message}`);
+  process.exitCode = 1;
+});

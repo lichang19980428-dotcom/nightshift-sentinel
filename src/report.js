@@ -11,9 +11,15 @@ const cp = readJson(join(ROOT, 'state/checkpoint.json'), { stats: {}, round: 0, 
 const queue = readJson(join(ROOT, 'state/queue.json'), { items: [] });
 const sonar = readJson(join(ROOT, 'state/sonar-status.json'), null);
 
+// S4036: never resolve executables through the PATH environment variable;
+// only run git from a fixed, unwritable location.
+const GIT_CANDIDATES = ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git'];
+const gitBin = GIT_CANDIDATES.find((candidate) => existsSync(candidate));
+
+
 let gitLog = '(no git history)';
 try {
-  gitLog = execFileSync('git', ['log', '--oneline', '--since=12 hours ago'], { cwd: ROOT, encoding: 'utf8' }).trim() || '(no commits in the last 12 hours)';
+  gitLog = gitBin ? (execFileSync(gitBin, ['log', '--oneline', '--since=12 hours ago'], { cwd: ROOT, encoding: 'utf8' }).trim() || '(no commits in the last 12 hours)') : '(git executable not found in a fixed location)';
 } catch { /* not a git repo yet */ }
 
 const runsDir = join(ROOT, 'runs');
