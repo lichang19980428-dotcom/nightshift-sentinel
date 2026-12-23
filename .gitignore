@@ -6,3 +6,4 @@ state/*.json
 reports/*.md
 !reports/.gitkeep
 .DS_Store
+shift-console*.log
